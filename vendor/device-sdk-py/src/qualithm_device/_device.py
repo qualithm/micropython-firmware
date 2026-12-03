@@ -3,16 +3,18 @@
 import json
 import time
 
-from qualithm_device._backoff import reconnect_delay
+from qualithm_device._backoff import reconnect_delay, refused_delay
 from qualithm_device._capability import build_manifest, fits_declaration
 from qualithm_device._credential import CERT, Broker, Credential, parse_api_url
 from qualithm_device._errors import (
     CapabilityError,
     CredentialError,
     GatewayError,
+    GatewayRefusedError,
     GatewayUnavailableError,
     PayloadTooLargeError,
     RenewError,
+    SessionRefusedError,
     TooManyMetricsError,
     TopicError,
 )
@@ -44,6 +46,9 @@ DEFAULT_PORT = 8883
 DEFAULT_KEEPALIVE_S = 60
 #: How far through its lifetime a credential renews: early enough to retry, late enough to be rare.
 RENEW_AT_FRACTION = 2 / 3
+#: The platform's default certificate lifetime, assumed for a certificate credential stored with no
+#: expiry by an SDK that didn't keep it.
+DEFAULT_CERT_LIFETIME_S = 30 * 24 * 60 * 60
 #: The least time between early renewals after a gateway refuses the session as unavailable, which
 #: is how a device learns the gateway it belongs on. Counted from the credential's issue: every
 #: early renewal that works is stored, so a gateway that stays down keeps the device under the
@@ -103,14 +108,18 @@ def renew_due(credential: Credential, now: float) -> bool:
         now: The current Unix time.
 
     Returns:
-        True once `RENEW_AT_FRACTION` of its lifetime has passed; never for one that doesn't expire.
+        True once `RENEW_AT_FRACTION` of its lifetime has passed; never for a token that doesn't
+        expire. A certificate stored without its expiry is taken to have the platform's default
+        lifetime.
     """
     expires = credential.expires_at_s()
-    if expires is None:
+    if expires is None and credential.kind != CERT:
         return False
     from qualithm_device._time import parse_iso  # noqa: PLC0415 -- only for an expiring credential
 
     issued = parse_iso(credential.issued_at)
+    if expires is None:
+        expires = issued + DEFAULT_CERT_LIFETIME_S
     return now >= issued + (expires - issued) * RENEW_AT_FRACTION
 
 
@@ -123,6 +132,7 @@ class Device:
     Attributes:
         credential: The credential the session authenticated with.
         renew_error: The last renewal failure, kept while the old credential is still valid.
+        refusal: The gateway's last refusal of a reconnect, until a reconnect is accepted.
     """
 
     def __init__(  # noqa: PLR0913, PLR0917 -- what connect() resolved, handed over whole
@@ -145,6 +155,7 @@ class Device:
         """Take over an open session; use `connect()` rather than calling this."""
         self.credential = credential
         self.renew_error: RenewError | None = None
+        self.refusal: GatewayRefusedError | None = None
         self._session: Session | None = session
         self._closed = False
         self._transport = transport
@@ -185,6 +196,9 @@ class Device:
     def _reconnect(self) -> "Session":
         """Open a new session, retrying with backoff until the gateway accepts one.
 
+        A refusal (code 5) is kept in `refusal` and retried after `refused_delay`, so a board
+        comes back on its own once, for example, a connected-device slot frees.
+
         Raises:
             CredentialError: The credential expired: claim the device again.
             GatewayError: No broker is known.
@@ -206,7 +220,12 @@ class Device:
                 broker = resolve_broker(self._broker_host, self._broker_port, self.credential)
                 self._broker = broker
             try:
-                return self._resume(broker)
+                session = self._resume(broker)
+            except SessionRefusedError as err:
+                self.refusal = _refused_error(broker, err)
+                attempt += 1
+                self._sleep_ms(refused_delay(attempt))
+                continue
             except GatewayUnavailableError:
                 if self._follow_moved_gateway(broker) and not followed:
                     # Straight to the gateway renewal named, once.
@@ -214,6 +233,9 @@ class Device:
                     continue
             except OSError:
                 pass
+            else:
+                self.refusal = None
+                return session
             attempt += 1
             self._sleep_ms(reconnect_delay(attempt))
 
@@ -510,7 +532,16 @@ def _open_session(
 
 def _gateway_error(broker: Broker, err: OSError) -> GatewayError:
     """The error for a session the gateway at `broker` didn't open."""
+    if isinstance(err, SessionRefusedError):
+        return _refused_error(broker, err)
     return GatewayError(f"failed to connect to the gateway at {broker.host}:{broker.port}: {err}")
+
+
+def _refused_error(broker: Broker, err: SessionRefusedError) -> GatewayRefusedError:
+    """The error for a session the gateway at `broker` refused (code 5)."""
+    return GatewayRefusedError(
+        f"failed to connect to the gateway at {broker.host}:{broker.port}: {err}"
+    )
 
 
 def _renew_for_moved_gateway(  # noqa: PLR0913, PLR0917 -- what connect() holds, handed over whole
