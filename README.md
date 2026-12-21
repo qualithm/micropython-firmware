@@ -6,8 +6,8 @@
 
 MicroPython firmware images for ESP32 boards, with the Qualithm device SDK frozen in.
 
-The Qualithm CLI flashes these images to boards where stock MicroPython can't hold the SDK and a TLS
-handshake in memory at once, such as the ESP32-C3.
+The Qualithm CLI flashes an image from here to the ESP32-C3, where stock MicroPython can't hold the
+SDK and a TLS handshake in memory at once.
 
 ## Features
 
@@ -24,6 +24,10 @@ handshake in memory at once, such as the ESP32-C3.
 | ---------------- | -------- |
 | ESP32_GENERIC_S3 | ESP32-S3 |
 | ESP32_GENERIC_C3 | ESP32-C3 |
+
+Only the ESP32-C3 needs its image. The ESP32-S3 runs stock MicroPython. The
+[image table](https://docs.qualithm.com/micropython#the-micropython-release) in the docs says which
+image each board gets.
 
 Each board in `boards/` builds on MicroPython's board of the same name.
 
