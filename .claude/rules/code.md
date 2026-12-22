@@ -40,5 +40,9 @@ at 80% each.
 
 ## Generated files
 
-`.github/workflows/` and `.claude/checks/` come from dx; change the template and sync from dx, never
-edit them here. Required checks: `CI Required`, `PR Title`, `Decision Citations`.
+dx writes `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.github/actions/refresh-pr/`,
+`.github/actions/report-scan-failure/`, `.github/images/`, and the workflows `audit.yaml`,
+`ci.yaml`, `pr-citations.yaml`, `refresh-pr.yaml`, `release.yaml` and `tag-on-release.yaml`: change
+the template in `qualithm/dx` and sync, never the copy here.
+
+Required checks: `CI Required`, `PR Title`, `Decision Citations`.
