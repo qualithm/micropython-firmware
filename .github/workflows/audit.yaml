@@ -57,6 +57,7 @@ jobs:
       image: espressif/idf:v5.5.5@sha256:a9231d0697ab8f7517cc072e93b7c83e04907bfbfba80b6440d7dbbf90665cf2
     outputs:
       result: ${{ steps.scan.outputs.result }}
+      severity: ${{ steps.scan.outputs.severity }}
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -103,28 +104,58 @@ jobs:
       # esp-idf-sbom exits 1 when a package is vulnerable and with another code
       # when it can't run (an NVD outage, a bad SBOM). Only the first files a
       # security issue; the second fails the run without filing anything.
-      # CVEs Espressif has analysed as not applying are excluded by the tool.
+      # CVEs Espressif has analysed as not applying are excluded by the tool. The issue takes the
+      # highest CVSS severity among the vulnerable packages (qualithm/pm#3962).
       - name: Check against the NVD
         id: scan
         run: |
           . "$IDF_PATH/export.sh" > /dev/null
           result=clean
+          reports=()
+          # A Markdown table of every record in the report, as the tool's own Markdown shows them.
+          summarise='
+          import json, sys
+          keys = ("vulnerable", "pkg_name", "pkg_version", "cve_id", "cvss_base_score",
+                  "cvss_base_severity", "exclude_reason")
+          print("| Vulnerable | Package | Version | CVE | Score | Severity | Exclude reason |")
+          print("| --- | --- | --- | --- | --- | --- | --- |")
+          for r in json.load(open(sys.argv[1]))["records"]:
+              print("| " + " | ".join(str(r.get(k, "")).replace("|", "\\|") for k in keys) + " |")
+          '
+          # The highest CVSS severity among the reports' vulnerable records, each report read on its
+          # own; NONE is low, and an unscored record or a report it can't read is high.
+          severity='
+          import json, sys
+          rank = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1, "NONE": 1}
+          levels = []
+          for path in sys.argv[1:]:
+              try:
+                  levels += [rank.get(str(r.get("cvss_base_severity", "")).upper(), 3)
+                             for r in json.load(open(path))["records"] if r.get("vulnerable") == "YES"]
+              except Exception:
+                  levels.append(3)
+          print(["high", "low", "medium", "high", "critical"][max(levels or [3])])
+          '
           for board in ESP32_GENERIC_S3 ESP32_GENERIC_C3; do
             echo "## $board" >> "$GITHUB_STEP_SUMMARY"
             set +e
-            esp-idf-sbom --no-progress --no-hint check --format markdown \
-              -o "build/sbom/$board.md" "build/sbom/$board.spdx"
+            esp-idf-sbom --no-progress --no-hint check --format json \
+              -o "build/sbom/$board.json" "build/sbom/$board.spdx"
             code=$?
             set -e
-            cat "build/sbom/$board.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+            python3 -c "$summarise" "build/sbom/$board.json" >> "$GITHUB_STEP_SUMMARY" || true
             if [[ $code -eq 1 ]]; then
               result=vulnerable
+              reports+=("build/sbom/$board.json")
             elif [[ $code -ne 0 && $result != vulnerable ]]; then
               echo "::error::esp-idf-sbom check could not run for $board (exit $code)"
               result=error
             fi
           done
           echo "result=$result" >> "$GITHUB_OUTPUT"
+          if [[ $result == vulnerable ]]; then
+            echo "severity=$(python3 -c "$severity" "${reports[@]}" || echo high)" >> "$GITHUB_OUTPUT"
+          fi
 
   report:
     name: Report
@@ -153,6 +184,7 @@ jobs:
         with:
           mode: report
           title: "${{ github.event.repository.name }}: esp-idf-sbom found a vulnerability"
+          severity: ${{ needs.scan.outputs.severity }}
           github-token: ${{ steps.app-token.outputs.token }}
       - name: Resolve stale failure issue
         if:
