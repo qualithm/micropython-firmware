@@ -30,7 +30,11 @@ import time
 import machine
 import network
 
-from qualithm_device._device import DEFAULT_KEEPALIVE_S
+from qualithm_device._device import (
+    DEFAULT_BUFFER_BYTES,
+    DEFAULT_KEEPALIVE_S,
+    refused_check,
+)
 from qualithm_device._device import connect as _connect
 from qualithm_device._errors import QualithmDeviceError
 from qualithm_device._micropython import (
@@ -274,6 +278,7 @@ def connect(  # noqa: PLR0913 -- the core connect()'s options, by keyword
     broker_host: "str | None" = None,
     broker_port: "int | None" = None,
     keepalive_s: int = DEFAULT_KEEPALIVE_S,
+    buffer_bytes: int = DEFAULT_BUFFER_BYTES,
     light: "StatusLight | str | None" = "LED",
 ) -> "Device":
     """Connect a Pico, declaring `SYSTEM_SENSORS` and any capabilities of its own.
@@ -291,13 +296,16 @@ def connect(  # noqa: PLR0913 -- the core connect()'s options, by keyword
         broker_host: The gateway to use instead of the one the platform assigned.
         broker_port: The gateway port, overriding either source's.
         keepalive_s: The MQTT keep-alive interval.
+        buffer_bytes: How much memory the readings taken while offline may use. When it is full
+            the oldest is dropped. 0 turns buffering off: each call then waits until the gateway
+            accepts the device again.
         light: The status light: a `StatusLight`, an LED pin name, or None to leave the LED alone.
             It pulses while connecting, plays Q once after a claim, then stays steady, and shows
             attention when the connect fails or while it waits after a refusal.
 
     A gateway refusal (code 5) is retried after `refused_delay` until the gateway accepts the
     board, so a board that starts while its team is at its connected-device limit connects once a
-    slot frees.
+    slot frees. A board whose device was deleted stops with a `CredentialError` instead.
 
     Returns:
         The connected device.
@@ -305,7 +313,7 @@ def connect(  # noqa: PLR0913 -- the core connect()'s options, by keyword
     Raises:
         CapabilityError: A declaration is invalid, or reuses a system sensor's key.
         CredentialError: Nothing is stored and there's no claim code, or the stored credential
-            is malformed or expired (claim the device again).
+            is malformed, expired or revoked (claim the device again).
         ClaimError: The claim failed.
         GatewayError: No broker is known, the gateway refused the session, or the manifest
             publish failed.
@@ -328,10 +336,12 @@ def connect(  # noqa: PLR0913 -- the core connect()'s options, by keyword
                 broker_host=broker_host,
                 broker_port=broker_port,
                 keepalive_s=keepalive_s,
+                buffer_bytes=buffer_bytes,
                 now=unix_clock(time),
             ),
             status,
             _sleep_ms,
+            refused_check(transport, store, provisioning_url, unix_clock(time)),
         )
     except (QualithmDeviceError, OSError):
         if status is not None:
@@ -352,6 +362,7 @@ def start(  # noqa: PLR0913 -- connect()'s options, by keyword
     broker_host: "str | None" = None,
     broker_port: "int | None" = None,
     keepalive_s: int = DEFAULT_KEEPALIVE_S,
+    buffer_bytes: int = DEFAULT_BUFFER_BYTES,
     light: "StatusLight | str | None" = "LED",
 ) -> "Device":
     """Join Wi-Fi and connect with the setup file `qualithm deploy` wrote.
@@ -368,6 +379,9 @@ def start(  # noqa: PLR0913 -- connect()'s options, by keyword
         broker_host: The gateway to use instead of the one the platform assigned.
         broker_port: The gateway port, overriding either source's.
         keepalive_s: The MQTT keep-alive interval.
+        buffer_bytes: How much memory the readings taken while offline may use. When it is full
+            the oldest is dropped. 0 turns buffering off: each call then waits until the gateway
+            accepts the device again.
         light: The status light: a `StatusLight`, an LED pin name, or None to leave the LED alone.
             It pulses from the start, plays Q once after a claim, then stays steady, and shows
             attention when any step fails.
@@ -404,6 +418,7 @@ def start(  # noqa: PLR0913 -- connect()'s options, by keyword
         broker_host=broker_host,
         broker_port=broker_port,
         keepalive_s=keepalive_s,
+        buffer_bytes=buffer_bytes,
         light=status,
     )
     if code is not None:
