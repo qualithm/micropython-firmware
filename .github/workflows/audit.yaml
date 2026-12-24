@@ -16,6 +16,7 @@ on:
       - ".github/workflows/audit.yaml"
   # A dependency change runs the advisory scan alone before it merges; it files no issue.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [development, main]
     paths:
       - "boards/**"
@@ -47,7 +48,9 @@ jobs:
   scan:
     name: ESP-IDF Vulnerability Check (esp-idf-sbom)
     # Weekly: its SBOM needs a firmware build of every board.
-    if: github.event_name != 'schedule' || github.event.schedule == '0 6 * * 1'
+    if:
+      (github.event_name != 'schedule' || github.event.schedule == '0 6 * * 1') &&
+      !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     # The ESP-IDF image the pinned MicroPython release builds on, the same one
