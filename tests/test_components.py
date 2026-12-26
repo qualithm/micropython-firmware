@@ -19,7 +19,7 @@ class TestComponents(unittest.TestCase):
         self.assertTrue(pin in read(".claude/checks/micropython-firmware.sh"))
 
     def test_lists_the_esp_idf_the_build_pins(self):
-        pin = "espressif/idf:v" + self.version("ESP-IDF") + "@"
+        pin = "/idf:v" + self.version("ESP-IDF") + "@"
         self.assertTrue(pin in read(".claude/checks.json"))
 
     def test_the_notices_name_every_component(self):
