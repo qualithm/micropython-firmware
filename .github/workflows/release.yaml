@@ -608,4 +608,4 @@ jobs:
             --verify-tag \
             --title "$TAG" \
             --notes-file /tmp/notes.md \
-            dist/*
+            dist/* THIRD_PARTY_NOTICES.txt

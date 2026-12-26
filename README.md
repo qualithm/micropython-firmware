@@ -66,6 +66,10 @@ banner names the MicroPython version, the firmware and its version.
   matches the SDK the Qualithm CLI pins, and `modules/qualithm_firmware.py` repeats it.
 - `boards/<BOARD>/` holds one board's settings.
 
+- `components.json` lists the third-party software in the images, with its licences. A new
+  MicroPython, ESP-IDF or component version needs its entry changed too, then
+  `python3 tools/notices.py`, which writes `THIRD_PARTY_NOTICES.txt` from it.
+
 The MicroPython version is pinned in dx, not here.
 
 ## Development
@@ -95,4 +99,5 @@ are unsigned development firmware.
 
 ## License
 
-Apache-2.0
+Apache-2.0. The images also include software under other licences, listed in
+[`THIRD_PARTY_NOTICES.txt`](THIRD_PARTY_NOTICES.txt).

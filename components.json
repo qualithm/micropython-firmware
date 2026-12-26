@@ -1,0 +1,340 @@
+{
+  "components": [
+    {
+      "name": "MicroPython",
+      "version": "1.29.0",
+      "licence": "MIT",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/micropython/micropython/v1.29.0/LICENSE",
+          "lines": [
+            1,
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "name": "micropython-lib",
+      "version": "ee4bb8f",
+      "licence": "MIT AND PSF-2.0",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/micropython/micropython-lib/ee4bb8ff139e24c42b739935fbd8ec7c4d061e02/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "Berkeley DB",
+      "version": "0f3bb69",
+      "licence": "BSD-3-Clause",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/micropython/berkeley-db-1.xx/0f3bb6947c2f57233916dccd7bb425d7bf86e5a6/db/db.c",
+          "lines": [
+            1,
+            31
+          ]
+        },
+        {
+          "url": "https://raw.githubusercontent.com/micropython/berkeley-db-1.xx/0f3bb6947c2f57233916dccd7bb425d7bf86e5a6/README.Impt.License.Change"
+        }
+      ]
+    },
+    {
+      "name": "littlefs",
+      "version": "2.11",
+      "licence": "BSD-3-Clause",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/littlefs-project/littlefs/v2.11.2/LICENSE.md"
+        }
+      ]
+    },
+    {
+      "name": "ooFatFs",
+      "version": "R0.13c",
+      "licence": "BSD-1-Clause",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/micropython/micropython/v1.29.0/lib/oofatfs/ff.h",
+          "lines": [
+            1,
+            22
+          ]
+        }
+      ]
+    },
+    {
+      "name": "re1.5",
+      "version": "MicroPython 1.29.0",
+      "licence": "BSD-3-Clause",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/pfalcon/re1.5/master/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "uzlib",
+      "version": "MicroPython 1.29.0",
+      "licence": "Zlib",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/micropython/micropython/v1.29.0/lib/uzlib/uzlib.h",
+          "lines": [
+            1,
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ESP-IDF",
+      "version": "5.5.5",
+      "licence": "Apache-2.0",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "esp32-wifi-lib",
+      "version": "22bb351",
+      "licence": "Apache-2.0",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "esp-phy-lib",
+      "version": "59c1234",
+      "licence": "Apache-2.0",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "esp-coex-lib",
+      "version": "79e618f",
+      "licence": "Apache-2.0",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "esp32c3-bt-lib",
+      "version": "0a08c4b",
+      "licence": "Apache-2.0",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "ESP-IDF mDNS",
+      "version": "1.3.2",
+      "licence": "Apache-2.0",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "Apache Mynewt NimBLE",
+      "version": "685675c",
+      "licence": "Apache-2.0",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-nimble/685675c0128deafdd201c9eb82e61d227364646c/LICENSE"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-nimble/685675c0128deafdd201c9eb82e61d227364646c/NOTICE"
+        }
+      ]
+    },
+    {
+      "name": "Mbed TLS",
+      "version": "9d669ea",
+      "licence": "Apache-2.0 OR GPL-2.0-or-later",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/mbedtls/9d669eadb1955d348986b9280156710aaaadf79f/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "newlib",
+      "version": "ESP-IDF 5.5.5",
+      "licence": "BSD-3-Clause",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/components/newlib/COPYING.NEWLIB"
+        }
+      ]
+    },
+    {
+      "name": "FreeRTOS",
+      "version": "ESP-IDF 5.5.5",
+      "licence": "MIT",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/components/freertos/FreeRTOS-Kernel/LICENSE.md"
+        }
+      ]
+    },
+    {
+      "name": "lwIP",
+      "version": "fd432e4",
+      "licence": "BSD-3-Clause",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-lwip/fd432e4ee2cfb7f7f1c7eb7227e0173412e7b84e/COPYING"
+        }
+      ]
+    },
+    {
+      "name": "wpa_supplicant",
+      "version": "ESP-IDF 5.5.5",
+      "licence": "BSD-3-Clause",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/components/wpa_supplicant/README"
+        }
+      ]
+    },
+    {
+      "name": "FreeBSD net80211",
+      "version": "ESP-IDF 5.5.5",
+      "licence": "BSD-2-Clause",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/freebsd/freebsd-src/release/14.0.0/sys/net80211/ieee80211.h",
+          "lines": [
+            1,
+            27
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fastpbkdf2",
+      "version": "ESP-IDF 5.5.5",
+      "licence": "CC0-1.0",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/components/wpa_supplicant/esp_supplicant/src/crypto/fastpbkdf2.c",
+          "lines": [
+            7,
+            19
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TLSF",
+      "version": "2867f68",
+      "licence": "BSD-3-Clause",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/mattconte/tlsf/master/tlsf.h",
+          "lines": [
+            4,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "OpenBSD SD/MMC driver",
+      "version": "ESP-IDF 5.5.5",
+      "licence": "ISC",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/components/sdmmc/sdmmc_common.c",
+          "lines": [
+            1,
+            17
+          ]
+        }
+      ]
+    },
+    {
+      "name": "UBSAN runtime",
+      "version": "ESP-IDF 5.5.5",
+      "licence": "BSD-2-Clause",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/components/esp_system/ubsan.c",
+          "lines": [
+            1,
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HTTP Parser",
+      "version": "ESP-IDF 5.5.5",
+      "licence": "MIT",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/components/http_parser/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "micro-ecc",
+      "version": "24c60e2",
+      "licence": "BSD-2-Clause",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/kmackay/micro-ecc/24c60e243580c7868f4334a1ba3123481fe1aa48/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "name": "Xtensa HAL",
+      "version": "ESP-IDF 5.5.5",
+      "licence": "MIT",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/esp-idf/v5.5.5/components/xtensa/include/xtensa/hal.h",
+          "lines": [
+            17,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "name": "TinyUSB",
+      "version": "e4c0ec3",
+      "licence": "MIT",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/espressif/tinyusb/e4c0ec3caab3d9c25374de7047653b9ced8f14ff/LICENSE"
+        }
+      ]
+    },
+    {
+      "name": "GCC runtime libraries",
+      "version": "ESP-IDF 5.5.5",
+      "licence": "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "text": [
+        {
+          "url": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-14.2.0/COPYING.RUNTIME"
+        }
+      ]
+    }
+  ]
+}
