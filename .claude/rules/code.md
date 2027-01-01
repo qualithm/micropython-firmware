@@ -36,7 +36,7 @@ never add a signing step to a template or example repo.
 ## When code changes
 
 A behavior change carries tests covering its new lines: Host Tests gates `cmodules/` and `modules/`
-at 80% each.
+at 80% each. Update the README and docs text the change makes wrong.
 
 ## Generated files
 
